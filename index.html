@@ -9,9 +9,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b1830">
 <meta name="claude:search" content="Eine mobile Tagesplan-App für einen Skiausflug in die Skihalle Snowworld Amnéville, gestaltet als Slalomkurs mit Toren. Man scrollt durch Autofahrt mit Akkuanzeige, Musik als drehende Schallplatten, eine Proviant-Checkliste, einen Abfahrten-Zähler und eine Bildergalerie. Dunkelblauer Nachthimmel mit Schneefall, rote und blaue Slalomtore.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Big Shoulders Display";font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2")}
+
 :root{color-scheme:dark;--bg:#0b1830;--deep:#071022;--ink:#f4f8ff;--mute:#a9b8d4;--red:#e8343a;--blue:#3d8bff;--gold:#ffc83d;--card:#12244a;--line:#24406f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
@@ -45,7 +49,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .trio small{color:var(--mute);font-size:13px}
 .clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
 .clock div{text-align:center}
-.tile{position:relative;aspect-ratio:1/1.05;perspective:420px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.tile{position:relative;aspect-ratio:1/1.05;perspective:800px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .tile::before{content:"";position:absolute;left:-2px;right:-2px;top:calc(50% - 5px);height:10px;background:linear-gradient(90deg,#9aa3b2 0 6px,transparent 6px calc(100% - 6px),#9aa3b2 calc(100% - 6px));z-index:6;pointer-events:none}
 .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .h span{position:absolute;left:0;right:0;height:200%;display:grid;place-items:center;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(40px,13vw,72px);color:#0b0f17;line-height:1;letter-spacing:-.02em}
@@ -58,11 +62,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .fu::after,.fd::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
 .fu::after{background:linear-gradient(transparent,rgba(0,0,0,.35))}
 .fd::after{background:linear-gradient(rgba(0,0,0,.3),transparent)}
-.tile.go .fu{animation:fu .28s ease-in forwards}
-.tile.go .fu::after{animation:shade .28s ease-in forwards}
-.tile.go .fd{animation:fd .32s .26s cubic-bezier(.3,1.5,.6,1) forwards}
-.tile.go .fd::after{animation:shade .32s .26s reverse both}
-.tile.go .b{filter:brightness(.92)}
+.tile.flipping .fu{animation:fu .28s ease-in forwards}
+.tile.flipping .fu::after{animation:shade .28s ease-in forwards}
+.tile.flipping .fd{animation:fd .32s .26s cubic-bezier(.3,1.25,.6,1) forwards}
+.tile.flipping .fd::after{animation:shade .32s .26s reverse both}
+.tile.flipping .b{filter:brightness(.92)}
 @keyframes fu{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fd{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 @keyframes shade{to{opacity:1}}
@@ -345,10 +349,10 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tiles={};
 for(const k of 'dhms'){const el=$('#cd-'+k);el.innerHTML='<div class="h t"><span></span></div><div class="h b"><span></span></div><div class="h t fu"><span></span></div><div class="h b fd"><span></span></div>';
   const [t,b,fu,fd]=el.querySelectorAll('span');tiles[k]={el,t,b,fu,fd,v:null};
-  el.querySelector('.fd').addEventListener('animationend',e=>{if(e.target.classList.contains('fd')){b.textContent=t.textContent;el.classList.remove('go')}})}
+  el.querySelector('.fd').addEventListener('animationend',e=>{if(e.target.classList.contains('fd')){b.textContent=fu.textContent=t.textContent;el.classList.remove('flipping')}})}
 const flipTo=(k,txt)=>{const T=tiles[k];if(T.v===txt)return;const old=T.v;T.v=txt;
   if(old===null||RM||document.hidden){T.t.textContent=T.b.textContent=T.fu.textContent=T.fd.textContent=txt;return}
-  T.el.classList.remove('go');T.fu.textContent=old;T.b.textContent=old;T.t.textContent=txt;T.fd.textContent=txt;void T.el.offsetWidth;T.el.classList.add('go')};
+  T.el.classList.remove('flipping');T.fu.textContent=old;T.b.textContent=old;T.t.textContent=txt;T.fd.textContent=txt;void T.el.offsetWidth;T.el.classList.add('flipping')};
 const tick=()=>{let r=Math.max(0,Math.floor((T-Date.now())/1000));
   const v={d:Math.floor(r/86400),h:Math.floor(r%86400/3600),m:Math.floor(r%3600/60),s:r%60};
   for(const k in v)flipTo(k,String(v[k]).padStart(2,'0'));
