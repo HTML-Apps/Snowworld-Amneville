@@ -1,261 +1,370 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>COS-Soundboard</title>
-
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-
-  <style>
-    :root {
-      /* Farben für Neumorphismus-Design (angelehnt an das linke Bild) */
-      --background-color: #000000; /* Heller, neutraler Hintergrund */
-      --button-main-color: #781616; /* Button-Hauptfarbe (gleich dem Hintergrund) */
-      --button-border-color: #ffffff; /* Akzentfarbe für den Ring (ähnlich dem Grün) */
-      --text-color: #ffffff; /* Dunkler Text/Icon für Kontrast */
-
-      /* Neumorphismus-Schatten */
-      /*--neumorphic-light-shadow: #ffffff; /* Heller Schatten (von oben links) */
-      --neumorphic-dark-shadow: #ffffff;  /* Dunkler Schatten (von unten rechts) */
-      --shadow-blur: 10px; /* Weichheit der Schatten */
-      --shadow-distance: 8px; /* Abstand der Schatten */
-    }
-
-    * {
-      box-sizing: border-box;   
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Roboto', sans-serif;
-      background-color: var(--background-color);
-
-      background-image: linear-gradient(rgba(0, 0, 0, 0.99), rgba(190, 12, 12, 0.1)),
-                        url('https://HTML-Apps.github.io/COS-Soundboard/Sboard.png');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      color: var(--text-color);
-      padding-top: 70px; /* Adjust this value based on the h1's height (padding + font-size) */
-    }
-
-    h1 {
-        margin: 0; /* Remove top margin */
-        padding-top: 20px; /* Add padding to give it some height */
-        padding-bottom: 20px; /* Add padding to give it some height */
-        font-size: 38px;
-        font-weight: bold;
-        color: var(--text-color);
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        /* NEW: Fixed positioning */
-        position: fixed;
-        top: 0;
-        width: 100%;
-        background-color: var(--background-color); /* Ensure it has a background */
-        z-index: 100; /* Make sure it stays on top of other content */
-        text-align: center; /* Center the text */
-    }
-
-    .button-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(140px, 1fr));
-      gap: 30px;
-      width: 90%;
-      max-width: 1200px;
-      padding: 20px;
-      margin-bottom: 80px;
-    }
-
-    .sound-button {
-      position: relative;
-      width: 100%;
-      padding: 30px 20px;
-      font-size: 24px;
-      font-weight: bold;
-      color: var(--text-color);
-      background-color: var(--button-main-color); /* Button-Farbe gleich Hintergrund */
-      border: none; /* Kein expliziter Rand mehr, der Neumorphismus-Effekt ersetzt ihn */
-      border-radius: 50%;
-      aspect-ratio: 1 / 1;
-      cursor: pointer;
-      outline: none;
-      
-      /* NEU: Neumorphismus-Schatten für "erhoben" Zustand */
-      box-shadow:
-        var(--shadow-distance) var(--shadow-distance) var(--shadow-blur) var(--neumorphic-dark-shadow),
-        calc(var(--shadow-distance) * -1) calc(var(--shadow-distance) * -1) var(--shadow-blur) var(--neumorphic-light-shadow);
-      
-      transition: all 0.2s ease-out;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      line-height: 1.2;
-      text-decoration: none;
-    }
-
-    /* NEU: Ring um den Button */
-    .sound-button::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: calc(100% - 20px); /* Größe des Rings */
-        height: calc(100% - 20px); /* Größe des Rings */
-        border-radius: 50%;
-        border: 4px solid var(--button-border-color); /* Die grüne Akzentfarbe */
-        opacity: 0.8; /* Leichte Transparenz für den Ring */
-        pointer-events: none; /* Stellt sicher, dass Klicks durchgehen */
-    }
-
-    .sound-button:hover {
-      /* Minimaler Lift beim Hover, um den erhabenen Zustand zu betonen */
-      transform: translateY(-1px);
-      box-shadow:
-        calc(var(--shadow-distance) + 2px) calc(var(--shadow-distance) + 2px) calc(var(--shadow-blur) + 2px) var(--neumorphic-dark-shadow),
-        calc((var(--shadow-distance) + 2px) * -1) calc((var(--shadow-distance) + 2px) * -1) calc(var(--shadow-blur) + 2px) var(--neumorphic-light-shadow);
-    }
-
-    .sound-button:active {
-      /* NEU: Neumorphismus-Schatten für "eingedrückt" Zustand */
-      transform: translateY(0); /* Button bewegt sich nicht mehr vertikal */
-      box-shadow:
-        inset var(--shadow-distance) var(--shadow-distance) var(--shadow-blur) var(--neumorphic-dark-shadow),
-        inset calc(var(--shadow-distance) * -1) calc(var(--shadow-distance) * -1) var(--shadow-blur) var(--neumorphic-light-shadow);
-      transition: all 0.1s ease-in; /* Schnellerer Übergang beim Klicken */
-    }
-
-    .material-icons {
-      font-size: 48px;
-      margin-bottom: 10px;
-      color: var(--text-color); /* Icon Farbe */
-    }
-
-    #audio-player {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      background: rgba(0, 0, 0, 0.4);
-      padding: 10px 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(5px);
-    }
-
-    /* Responsive Anpassungen (unverändert) */
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 38px;
-      }
-      .button-grid {
-        grid-template-columns: repeat(2, minmax(130px, 1fr));
-        gap: 20px;
-        padding: 15px;
-      }
-      .sound-button {
-        padding: 25px 15px;
-        font-size: 20px;
-      }
-      .material-icons {
-        font-size: 40px;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .button-grid {
-        grid-template-columns: repeat(2, minmax(100px, 1fr));
-        gap: 15px;
-      }
-      .sound-button {
-        padding: 20px 10px;
-        font-size: 18px;
-        margin-bottom: 0px;
-      }
-      .material-icons {
-        font-size: 36px;
-      }
-    }
-
-    @media (max-width: 380px) {
-      h1 {
-        font-size: 28px;
-        margin-top: 30px;
-      }
-      .button-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-        padding: 10px;
-      }
-      .sound-button {
-        padding: 20px 10px;
-        font-size: 18px;
-        margin-bottom: 10px;
-      }
-      .material-icons {
-        font-size: 36px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snowworld-Tag 29.12.</title>
+<meta name="claude:search" content="Eine mobile Tagesplan-App für einen Skiausflug in die Skihalle Snowworld Amnéville, gestaltet als Slalomkurs mit Toren. Man scrollt durch Autofahrt mit Akkuanzeige, Musik als drehende Schallplatten, eine Proviant-Checkliste, einen Abfahrten-Zähler und eine Bildergalerie. Dunkelblauer Nachthimmel mit Schneefall, rote und blaue Slalomtore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1830;--deep:#071022;--ink:#f4f8ff;--mute:#a9b8d4;--red:#e8343a;--blue:#3d8bff;--gold:#ffc83d;--card:#12244a;--line:#24406f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.big{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.02;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(38px,10vw,52px)}
+p{margin:.4em 0}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <h1>COS-Soundboard</h1>
 
-  <div class="button-grid">
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Titanic Flute Fail SOUND NO COPYRIGHT.mp3')">
-      <span class="material-icons">cancel</span> Wate Wate
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Antoine leiht Auto von Ernährungsberaterin-[AudioTrimmer.com].mp3')">
-      <span class="material-icons">check</span> Komm klar
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Sad Violin - Sound Effect (HD).mp3')">
-      <span class="material-icons">heart_broken</span> OH-Henni
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Dann können wir es lassen.mp3')">
-      <span class="material-icons">block</span> Batch-Man
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Reel_Lachen.mp3')">
-      <span class="material-icons">sentiment_very_satisfied</span> Horrido
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Schnarchen.mp3')">
-      <span class="material-icons">hearing</span> Schnarchen
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Crash.mp3')">
-      <span class="material-icons">bolt</span> BMW-Crash
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Reel_Lachen.mp3')">
-      <span class="material-icons">sentiment_very_satisfied</span> Hihihihi
-    </button>
-    <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Crash.mp3')">
-        <span class="material-icons">search</span> ____
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.hero{position:relative;min-height:min(92vh,760px);display:flex;flex-direction:column;justify-content:flex-end;background:url(img/extra.jpg) center 60%/cover;padding-top:env(safe-area-inset-top)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,16,34,.15) 0%,rgba(7,16,34,.1) 35%,rgba(11,24,48,.92) 78%,var(--bg) 100%)}
+.hero .wrap{position:relative;padding-bottom:28px;width:100%}
+.pass{display:inline-flex;gap:8px;align-items:center;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:99px}
+.hero h1{font-size:clamp(64px,19vw,120px);margin:12px 0 6px;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+.hero h1 span{color:var(--gold)}
+.hero .sub{font-size:18px;font-weight:600}
+.trio{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.trio div{flex:1 1 0;background:rgba(18,36,74,.85);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.trio b{display:block;font-family:"Big Shoulders Display";font-size:30px;line-height:1}
+.trio small{color:var(--mute);font-size:13px}
+#count{color:var(--gold)}
+</style>
+<div id="snow" aria-hidden="true"></div>
+<header class="hero">
+  <div class="wrap">
+    <span class="pass">Dienstag · 29.12.2026 · Tagesskipass für 3</span>
+    <h1>Snow&shy;world <span>Amnéville</span></h1>
+    <p class="sub">Drei Geschwister, ein Enyaq und die längste Skihalle der Welt.</p>
+    <div class="trio">
+      <div><b id="count">–</b><small>Tage bis zum Start</small></div>
+      <div><b>620 m</b><small>Piste in der Halle</small></div>
+      <div><b>−5 °C</b><small>auf der Piste</small></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.course{position:relative;padding:20px 0 10px;overflow-x:clip}
+.course::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 26px)}
+.gate{position:relative;margin:34px 0 0}
+.flag{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.flag i{width:34px;height:44px;flex:none;border-radius:4px 4px 0 0;background:var(--c);position:relative;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.flag i::after{content:"";position:absolute;left:50%;bottom:-18px;width:3px;height:18px;background:var(--c);transform:translateX(-50%)}
+.flag span{font-weight:800;font-size:13px;color:var(--c);filter:brightness(1.35)}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px;overflow:hidden}
+.red{--c:var(--red)}.blue{--c:var(--blue)}
+</style>
+<main class="course">
+<div class="wrap">
+
+<!-- Tor 1: Fahrt -->
+<style>
+.route{width:100%;height:auto;display:block;margin:14px 0 4px}
+.stops{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:0}
+.stops li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.stops b{font-family:"Big Shoulders Display";font-size:22px;color:var(--gold)}
+.battery{display:flex;align-items:center;gap:14px;margin-top:18px;background:var(--deep);border-radius:18px;padding:14px}
+.cell{flex:1;height:30px;border:2px solid var(--mute);border-radius:8px;position:relative;padding:3px}
+.cell::after{content:"";position:absolute;right:-8px;top:8px;width:5px;height:10px;background:var(--mute);border-radius:0 3px 3px 0}
+.cell div{height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,#3ddc84,#9cf0b8);transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+.battery b{font-family:"Big Shoulders Display";font-size:34px;width:74px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:rgba(255,255,255,.07);border-radius:99px;padding:6px 12px;font-size:14px}
+.seg{display:flex;gap:6px;margin-top:14px;background:var(--deep);padding:5px;border-radius:14px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+</style>
+<section class="gate red" id="fahrt">
+  <div class="flag"><i></i><span>Tor 1 · Talstation</span></div>
+  <div class="card">
+    <h2>Mit dem Enyaq über die Grenze</h2>
+    <p>66538 Neunkirchen → Amnéville (Moselle). Rund <b>100 km</b>, etwa <b>1 h 10 min</b>, über Saarbrücken und die A4 Richtung Metz.</p>
+    <svg class="route" viewBox="0 0 340 150" role="img" aria-label="Route von Neunkirchen über Saarbrücken und Metz nach Amnéville">
+      <path d="M20 30 C70 20 90 60 120 70 S190 60 220 90 S280 130 318 118" fill="none" stroke="#24406f" stroke-width="10" stroke-linecap="round"/>
+      <path id="road" d="M20 30 C70 20 90 60 120 70 S190 60 220 90 S280 130 318 118" fill="none" stroke="#ffc83d" stroke-width="4" stroke-linecap="round" stroke-dasharray="420" stroke-dashoffset="420"/>
+      <line x1="150" y1="40" x2="150" y2="140" stroke="#a9b8d4" stroke-dasharray="3 5"/>
+      <text x="155" y="146" fill="#a9b8d4" font-size="10" font-family="Manrope">DE | FR</text>
+      <g font-family="Manrope" font-size="11" font-weight="800" fill="#f4f8ff">
+        <circle cx="20" cy="30" r="7" fill="#e8343a"/><text x="10" y="54">Neunkirchen</text>
+        <circle cx="120" cy="70" r="5" fill="#f4f8ff"/><text x="78" y="96">Saarbrücken</text>
+        <circle cx="220" cy="90" r="5" fill="#f4f8ff"/><text x="200" y="76">Metz-Nord</text>
+        <circle cx="318" cy="118" r="8" fill="#3d8bff"/><text x="262" y="142">Amnéville</text>
+      </g>
+      <g id="car" transform="translate(20 30)"><rect x="-11" y="-7" width="22" height="12" rx="4" fill="#f4f8ff"/><rect x="-6" y="-11" width="12" height="6" rx="2" fill="#f4f8ff"/><circle cx="-6" cy="6" r="3" fill="#071022"/><circle cx="6" cy="6" r="3" fill="#071022"/></g>
+    </svg>
+    <ol class="stops">
+      <li><b>0 km</b><span>Abfahrt Neunkirchen, Akku voll und Innenraum vorgeheizt</span></li>
+      <li><b>25 km</b><span>A6 Saarbrücken, Grenze Goldene Bremm, weiter auf der A4</span></li>
+      <li><b>85 km</b><span>Vor Metz auf die A4/A31 Richtung Semécourt, dann N52 nach Amnéville</span></li>
+      <li><b>100 km</b><span>Ankunft, kostenloser Parkplatz direkt an der Halle</span></li>
+    </ol>
+    <div class="battery" aria-live="polite">
+      <div class="cell"><div id="bar"></div></div>
+      <b id="pct">100%</b>
+    </div>
+    <div class="seg" role="group" aria-label="Akkustand zeigen">
+      <button data-p="100" aria-pressed="true">Start</button>
+      <button data-p="62" aria-pressed="false">Ankunft</button>
+      <button data-p="24" aria-pressed="false">Wieder daheim</button>
+    </div>
+    <p class="small" style="margin-top:10px">Schätzung für den Enyaq iV 50 (55 kWh netto) bei Winterverbrauch um 21 kWh/100 km. Hin und zurück passt ohne Laden. Auf der A4 kann je nach Route eine Mautstelle kommen, also Karte bereithalten. Mautfreie Alternative: A8 über Perl/Schengen und die A31, etwa 125 km.</p>
+  </div>
+</section>
+
+<!-- Tor 2: Musik -->
+<style>
+.records{display:grid;gap:18px;margin-top:16px}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--deep);border-radius:20px;padding:14px;border:0;text-align:left;width:100%}
+.disc{position:relative;width:min(36vw,150px);aspect-ratio:1;margin-right:14px}
+.disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.vinyl{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,var(--lab) 0 15%,#111 16% 18%,#222 19% 30%,#111 31% 32%,#1c1c1c 33% 50%,#111 51% 52%,#222 53% 70%,#0a0a0a 71%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.rec.on .vinyl{transform:translateX(42%);animation:spin 2.2s linear infinite}
+.rec.on img{transform:translateX(-8%) rotate(-3deg)}
+@keyframes spin{from{rotate:0deg}to{rotate:360deg}}
+.rec h3{margin:0;font-family:"Big Shoulders Display";font-size:24px;line-height:1.05;overflow-wrap:anywhere}
+.rec p{font-size:14px;color:var(--mute)}
+.rec .play{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;color:var(--gold)}
+.tracks{counter-reset:t;list-style:none;padding:0;margin:18px 0 0}
+.tracks li{counter-increment:t;display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tracks li::before{content:counter(t);font-family:"Big Shoulders Display";font-size:20px;width:26px;color:var(--mute)}
+.tracks span{flex:1}
+.tracks em{font-style:normal;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;align-self:center}
+.tA{background:var(--gold);color:#071022}.tX{background:var(--red);color:#fff}
+</style>
+<section class="gate blue" id="musik">
+  <div class="flag"><i></i><span>Tor 2 · Soundtrack</span></div>
+  <div class="card">
+    <h2>Après-Ski trifft Weihnachten</h2>
+    <p>Tippe auf eine Platte, dann dreht sie sich.</p>
+    <div class="records">
+      <button class="rec" style="--lab:#ffc83d" aria-pressed="false">
+        <div><h3>Après Ski Hits 2026</h3><p>Für die Hinfahrt: laut, mitsingen, Lift-Stimmung schon auf der A4.</p><span class="play">Auflegen</span></div>
+        <div class="disc"><div class="vinyl"></div><img src="img/apres.jpg" alt="Albumcover Après Ski Hits 2026"></div>
       </button>
-      <button class="sound-button" onclick="playSound('https://HTML-Apps.github.io/COS-Soundboard/Reel_Lachen.mp3')">
-        <span class="material-icons">search</span> ____
+      <button class="rec" style="--lab:#c9a24a" aria-pressed="false">
+        <div><h3>Christian Christmas 2026</h3><p>Für die Heimfahrt: ruhiger, warm, die Weihnachtszeit klingt nach.</p><span class="play">Auflegen</span></div>
+        <div class="disc"><div class="vinyl"></div><img src="img/xmas.jpg" alt="Albumcover 2026 Christian Christmas Albums"></div>
       </button>
+    </div>
+    <ol class="tracks" id="tracks"></ol>
+    <p class="small">Playlist-Ideen für unterwegs, keine feste Trackliste der Alben.</p>
+  </div>
+</section>
+
+<!-- Tor 3: Proviant -->
+<style>
+.cooler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.item{background:var(--deep);border:2px solid transparent;border-radius:20px;padding:14px 8px 12px;text-align:center;min-height:44px;transition:border-color .2s,transform .2s}
+.item svg{width:64px;height:64px;display:block;margin:0 auto 6px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.item b{display:block;font-size:15px}
+.item small{color:var(--mute);font-size:13px}
+.item[aria-pressed=true]{border-color:#3ddc84}
+.item[aria-pressed=true] svg{transform:rotate(-8deg) scale(1.08)}
+.item[aria-pressed=true] small{color:#3ddc84;font-weight:800}
+.meter{height:10px;background:var(--deep);border-radius:99px;margin-top:16px;overflow:hidden}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#3ddc84);transition:width .4s}
+.pack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.pack button{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:0;border-radius:14px;padding:10px 12px;min-height:48px;text-align:left;font-size:14px}
+.pack button::before{content:"";width:20px;height:20px;flex:none;border-radius:6px;border:2px solid var(--mute)}
+.pack button[aria-pressed=true]::before{background:#3ddc84 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' stroke='%23071022' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100%;border-color:#3ddc84}
+.pack button[aria-pressed=true]{color:var(--mute);text-decoration:line-through}
+</style>
+<section class="gate red" id="proviant">
+  <div class="flag"><i></i><span>Tor 3 · Hütten-Pause</span></div>
+  <div class="card">
+    <h2>Kühlbox packen</h2>
+    <p>Tippen, sobald es im Auto liegt. <b id="packed">0 von 3</b> eingepackt.</p>
+    <div class="cooler">
+      <button class="item" data-k="almdudler" aria-pressed="false">
+        <svg viewBox="0 0 64 64"><path d="M26 6h12v10c0 4 6 8 6 16v24a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V32c0-8 6-12 6-16z" fill="#2b7a3d"/><rect x="25" y="3" width="14" height="6" rx="2" fill="#ffc83d"/><rect x="20" y="34" width="24" height="16" fill="#f4f8ff"/><path d="M24 42h16" stroke="#e8343a" stroke-width="3"/></svg>
+        <b>Almdudler</b><small>1 Flasche pro Kopf</small>
+      </button>
+      <button class="item" data-k="brezeln" aria-pressed="false">
+        <svg viewBox="0 0 64 64"><path d="M32 46c-10 8-26 4-24-10 2-12 18-14 24-4 6-10 22-8 24 4 2 14-14 18-24 10z" fill="none" stroke="#a5642a" stroke-width="8" stroke-linecap="round"/><path d="M20 44l24-20M44 44L20 24" stroke="#a5642a" stroke-width="7" stroke-linecap="round"/><g fill="#fff"><circle cx="16" cy="30" r="1.5"/><circle cx="46" cy="28" r="1.5"/><circle cx="30" cy="40" r="1.5"/><circle cx="50" cy="40" r="1.5"/></g></svg>
+        <b>Brezeln</b><small>frisch vom Bäcker</small>
+      </button>
+      <button class="item" data-k="brote" aria-pressed="false">
+        <svg viewBox="0 0 64 64"><path d="M12 28c0-10 8-16 20-16s20 6 20 16c0 3-2 4-4 4v20H16V32c-2 0-4-1-4-4z" fill="#e0a85a"/><path d="M17 32h30v18H17z" fill="#f6dba4"/><rect x="14" y="38" width="36" height="5" fill="#3ddc84"/><rect x="14" y="43" width="36" height="4" fill="#e8343a"/></svg>
+        <b>Brote</b><small>belegt, in Folie</small>
+      </button>
+    </div>
+    <div class="meter"><div id="meter"></div></div>
+    <h3 class="big" style="font-size:28px;margin-top:22px">Auch nicht vergessen</h3>
+    <div class="pack" id="pack"></div>
+  </div>
+</section>
+
+<!-- Tor 4: Ski Ski Ski -->
+<style>
+.skiband{margin:34px -18px 0;overflow:hidden;background:var(--red);transform:rotate(-3deg);padding:8px 0}
+.skiband + .skiband{background:var(--blue);transform:rotate(2deg);margin-top:-6px}
+.track{display:flex;width:max-content;animation:run 14s linear infinite}
+.skiband + .skiband .track{animation-direction:reverse;animation-duration:18s}
+.track span{font-family:"Big Shoulders Display";font-weight:900;font-size:64px;line-height:1;padding:0 18px;color:#fff;white-space:nowrap}
+.track span:nth-child(even){color:transparent;-webkit-text-stroke:2px #fff}
+@keyframes run{to{transform:translateX(-50%)}}
+.skihero{position:relative;border-radius:24px;overflow:hidden;margin-top:28px}
+.skihero img{width:100%;aspect-ratio:7/9;object-fit:cover;display:block}
+.skihero figcaption{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(7,16,34,.82);border-radius:16px;padding:12px 14px;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.facts div{background:var(--deep);border-radius:16px;padding:12px}
+.facts b{display:block;font-family:"Big Shoulders Display";font-size:32px;line-height:1;color:var(--gold)}
+.facts small{color:var(--mute);font-size:13px}
+.runs{display:grid;gap:10px;margin-top:18px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;align-items:center;gap:12px;background:var(--deep);border-radius:18px;padding:10px 10px 10px 16px}
+.run b{font-size:16px}
+.run .n{font-family:"Big Shoulders Display";font-size:38px;min-width:44px;text-align:right}
+.run button{width:48px;height:48px;border-radius:14px;border:0;background:var(--c,var(--red));font-size:26px;font-weight:800;color:#fff}
+.run .dots{display:block;font-size:13px;color:var(--mute);letter-spacing:2px;white-space:nowrap;overflow:hidden}
+.reset{margin-top:10px;background:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-size:14px;color:var(--mute)}
+</style>
+<section class="gate blue" id="ski">
+  <div class="flag"><i></i><span>Tor 4 · Hauptsache</span></div>
+</section>
+</div>
+<div class="skiband" aria-hidden="true"><div class="track"><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span></div></div>
+<div class="skiband" aria-hidden="true"><div class="track"><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span><span>SKI</span></div></div>
+<div class="wrap">
+  <div class="card" style="margin-top:34px">
+    <h2>Ski, Ski, Ski.</h2>
+    <p>Eine Piste mit 620 Metern, Blau und Rot, dazu eine eigene Anfängerpiste. Ausrüstung gibt es vor Ort zum Leihen.</p>
+    <figure class="skihero" style="margin-inline:0">
+      <img src="img/fahrer.jpg" alt="Skifahrer im Carving-Schwung auf der Hallenpiste">
+      <figcaption><b>Warm anziehen:</b> auf der Piste hat es um −5 °C, neben der Piste normale Temperatur.</figcaption>
+    </figure>
+    <div class="facts">
+      <div><b>620 m</b><small>lang, 35 m breit</small></div>
+      <div><b>2</b><small>Pisten, Anfänger und Fortgeschrittene</small></div>
+      <div><b>15 min</b><small>vor dem Slot da sein, Ticket aufs Handy</small></div>
+      <div><b>0 €</b><small>Parken an der Halle</small></div>
+    </div>
+    <h3 class="big" style="font-size:30px;margin-top:24px">Abfahrten-Duell</h3>
+    <p class="small">Am 29.12. bei jeder Abfahrt tippen. Wer hat am Ende die meisten?</p>
+    <div class="runs" id="runs"></div>
+    <button class="reset" id="reset">Zähler zurücksetzen</button>
   </div>
 
-  <div id="audio-player">
-    <audio id="player" controls style="width:100%; max-width:600px;"></audio>
+<!-- Tor 5: Galerie -->
+<style>
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 4px 22px;margin:0 -18px;padding-inline:18px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.pol{flex:0 0 78%;scroll-snap-align:center;background:#f4f8ff;color:#071022;padding:10px 10px 14px;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(var(--r));margin:0}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
+.pol figcaption{font-family:"Big Shoulders Display";font-size:24px;padding-top:8px}
+.nav{display:flex;gap:10px;justify-content:flex-end}
+.nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--deep);font-size:20px}
+</style>
+<section class="gate red" id="galerie">
+  <div class="flag"><i></i><span>Tor 5 · Vorfreude</span></div>
+  <div class="card">
+    <h2>So sieht's dort aus</h2>
+    <div class="gal" id="gal" tabindex="0" aria-label="Bildergalerie Snowworld"></div>
+    <div class="nav"><button id="prev" aria-label="Vorheriges Bild">‹</button><button id="next" aria-label="Nächstes Bild">›</button></div>
   </div>
+</section>
+</div>
+</main>
 
-  <script>
-    function playSound(url) {
-      const player = document.getElementById('player');
-      player.src = url;
-      player.play();
-    }
-  </script>
+<style>
+.finish{margin-top:40px;padding:34px 0 50px;background:var(--deep);position:relative}
+.finish::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:repeating-conic-gradient(#f4f8ff 0 25%,#071022 0 50%) 0 0/24px 24px}
+.finish h2{margin-top:18px}
+.addr{display:grid;gap:4px;margin-top:14px;background:var(--card);border-radius:18px;padding:16px}
+</style>
+<footer class="finish">
+  <div class="wrap">
+    <h2>Ziel: Chemin des Terrasses du Soleil</h2>
+    <div class="addr">
+      <b>SnowWorld Amnéville</b>
+      <span>Chem. des Terrasses du Soleil, 57360 Amnéville, Frankreich</span>
+      <span>+33 3 56 71 99 90</span>
+      <a href="https://www.snowworld.com/amneville/en">Öffnungszeiten und Piste-Slots auf snowworld.com</a>
+    </div>
+    <p class="small" style="margin-top:14px">Öffnungszeiten für den 29.12. bitte vorher auf der Website prüfen. Eigene Schlitten und Rutschteller sind in der Halle nicht erlaubt.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const hot=window.claude?.hot;
+let S={runs:[0,0,0],food:{},pack:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sw29')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sw29',JSON.stringify(S))}catch(e){}};
+hot?.snapshot(()=>S);
+
+/* Countdown */
+const t=new Date(2026,11,29),n=new Date();n.setHours(0,0,0,0);
+const d=Math.round((t-n)/864e5);
+$('#count').textContent=d>0?d:d===0?'Heute!':'✓';
+
+/* Schnee */
+const sn=$('#snow');
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  sn.innerHTML=Array.from({length:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40)|0}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;opacity:${.35+Math.random()*.55}"></i>`}).join('');
+}
+
+/* Route & Akku */
+const road=$('#road'),car=$('#car'),L=road.getTotalLength();
+road.setAttribute('stroke-dasharray',L);
+function drive(f){road.style.transition='stroke-dashoffset 1.6s ease';road.style.strokeDashoffset=L*(1-f);
+  const st=performance.now(),from=drive.f||0;drive.f=f;
+  const step=now=>{const k=Math.min(1,(now-st)/1600),e=from+(f-from)*(1-Math.pow(1-k,3)),p=road.getPointAtLength(L*e);car.setAttribute('transform',`translate(${p.x} ${p.y})`);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+road.style.strokeDashoffset=L;
+const setBat=(p,b)=>{$('#bar').style.width=p+'%';$('#pct').textContent=p+'%';$('#bar').style.background=p<30?'linear-gradient(90deg,#ff8a3d,#ffc83d)':'';
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drive(p==100?0:p==62?1:0)};
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setBat(+b.dataset.p,b)));
+new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){drive(1);setTimeout(()=>drive(0),2400);o.disconnect()}})},{threshold:.5}).observe($('.route'));
+
+/* Musik */
+document.querySelectorAll('.rec').forEach(r=>r.addEventListener('click',()=>{
+  const on=!r.classList.contains('on');
+  document.querySelectorAll('.rec').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');x.querySelector('.play').textContent='Auflegen'});
+  if(on){r.classList.add('on');r.setAttribute('aria-pressed','true');r.querySelector('.play').textContent='Läuft gerade'}
+}));
+const tracks=[['Skifoan','A'],['Layla','A'],['Joana','A'],['Hey Baby','A'],['Driving Home for Christmas','X'],['Rockin’ Around the Christmas Tree','X'],['O du fröhliche','X'],['Feliz Navidad','X']];
+$('#tracks').innerHTML=tracks.map(([s,k])=>`<li><span>${s}</span><em class="t${k}">${k=='A'?'Après':'Xmas'}</em></li>`).join('');
+
+/* Proviant */
+const items=[...document.querySelectorAll('.item')];
+const drawFood=()=>{let c=0;items.forEach(i=>{const on=!!S.food[i.dataset.k];c+=on;i.setAttribute('aria-pressed',on);i.querySelector('small').textContent=on?'Eingepackt':i.dataset.t});
+  $('#packed').textContent=`${c} von 3`;$('#meter').style.width=(c/3*100)+'%'};
+items.forEach(i=>{i.dataset.t=i.querySelector('small').textContent;i.addEventListener('click',()=>{S.food[i.dataset.k]=!S.food[i.dataset.k];save();drawFood()})});
+const packs=['Handschuhe','Mütze und Helm','Skisocken','Skibrille','Wechselsachen','Ladekabel Enyaq','Handy mit Tickets','Ausweis'];
+const drawPack=()=>{$('#pack').innerHTML=packs.map((p,i)=>`<button data-i="${i}" aria-pressed="${!!S.pack[i]}">${p}</button>`).join('')};
+$('#pack').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pack[b.dataset.i]=!S.pack[b.dataset.i];save();drawPack()});
+
+/* Abfahrten */
+const who=[['Hendrik','var(--red)'],['Bruder','var(--blue)'],['Schwester','var(--gold)']];
+const drawRuns=()=>{const max=Math.max(...S.runs);
+  $('#runs').innerHTML=who.map(([w,c],i)=>`<div class="run"><div><b>${w}${S.runs[i]&&S.runs[i]===max?' · führt':''}</b><span class="dots">${'▲'.repeat(Math.min(S.runs[i],30))||'noch keine Abfahrt'}</span></div><span class="n">${S.runs[i]}</span><button data-i="${i}" style="--c:${c}${i==2?';color:#071022':''}" aria-label="Abfahrt für ${w} zählen">+</button></div>`).join('')};
+$('#runs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.runs[b.dataset.i]++;save();drawRuns()});
+$('#reset').addEventListener('click',()=>{S.runs=[0,0,0];save();drawRuns()});
+
+/* Galerie */
+const pics=[['halle','Der Eingang'],['extra','Die Halle von innen'],['ski','Leihski stehen bereit'],['fahrer','Und dann: Kurven ziehen']];
+$('#gal').innerHTML=pics.map(([f,c],i)=>`<figure class="pol" style="--r:${[-2,1.5,-1,2][i]}deg"><img src="img/${f}.jpg" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('');
+const g=$('#gal'),go=dir=>g.scrollBy({left:dir*g.clientWidth*.8,behavior:'smooth'});
+$('#prev').addEventListener('click',()=>go(-1));$('#next').addEventListener('click',()=>go(1));
+g.addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)});
+
+const boot=d=>{if(d&&d.runs)S=d;setBat(100,document.querySelector('.seg button'));drawFood();drawPack();drawRuns()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+addEventListener('claude:export',e=>e.detail.setRows('#runs',who.map((w,i)=>({Person:w[0],Abfahrten:S.runs[i]}))));
+}
+</script>
 </body>
 </html>
