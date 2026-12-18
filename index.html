@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Snowworld-Tag 29.12.</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1830">
 <meta name="claude:search" content="Eine mobile Tagesplan-App für einen Skiausflug in die Skihalle Snowworld Amnéville, gestaltet als Slalomkurs mit Toren. Man scrollt durch Autofahrt mit Akkuanzeige, Musik als drehende Schallplatten, eine Proviant-Checkliste, einen Abfahrten-Zähler und eine Bildergalerie. Dunkelblauer Nachthimmel mit Schneefall, rote und blaue Slalomtore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -41,12 +45,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .trio small{color:var(--mute);font-size:13px}
 .clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
 .clock div{text-align:center}
-.tile{position:relative;background:linear-gradient(#fff 0 50%,#eef1f6 50%);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.08);aspect-ratio:1/1.05;display:grid;place-items:center;overflow:hidden;perspective:300px}
-.tile b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(40px,13vw,72px);color:#0b0f17;line-height:1;letter-spacing:-.02em}
-.tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#0b0f17;opacity:.55}
-.tile::before{content:"";position:absolute;left:-2px;right:-2px;top:calc(50% - 5px);height:10px;background:linear-gradient(90deg,#9aa3b2 0 6px,transparent 6px calc(100% - 6px),#9aa3b2 calc(100% - 6px));z-index:2}
-.tile.flip b{animation:flip .45s ease}
-@keyframes flip{0%{transform:rotateX(-80deg);opacity:.3}100%{transform:none;opacity:1}}
+.tile{position:relative;aspect-ratio:1/1.05;perspective:420px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.tile::before{content:"";position:absolute;left:-2px;right:-2px;top:calc(50% - 5px);height:10px;background:linear-gradient(90deg,#9aa3b2 0 6px,transparent 6px calc(100% - 6px),#9aa3b2 calc(100% - 6px));z-index:6;pointer-events:none}
+.h{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.h span{position:absolute;left:0;right:0;height:200%;display:grid;place-items:center;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(40px,13vw,72px);color:#0b0f17;line-height:1;letter-spacing:-.02em}
+.t{top:0;background:#fff;border-radius:12px 12px 0 0;border-bottom:1px solid rgba(11,15,23,.55)}
+.t span{top:0}
+.b{bottom:0;background:#eef1f6;border-radius:0 0 12px 12px}
+.b span{bottom:0}
+.fu{z-index:4;transform-origin:50% 100%}
+.fd{z-index:4;transform-origin:50% 0;transform:rotateX(90deg)}
+.fu::after,.fd::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+.fu::after{background:linear-gradient(transparent,rgba(0,0,0,.35))}
+.fd::after{background:linear-gradient(rgba(0,0,0,.3),transparent)}
+.tile.go .fu{animation:fu .28s ease-in forwards}
+.tile.go .fu::after{animation:shade .28s ease-in forwards}
+.tile.go .fd{animation:fd .32s .26s cubic-bezier(.3,1.5,.6,1) forwards}
+.tile.go .fd::after{animation:shade .32s .26s reverse both}
+.tile.go .b{filter:brightness(.92)}
+@keyframes fu{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fd{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@keyframes shade{to{opacity:1}}
 .clock small{display:block;margin-top:8px;font-family:"Big Shoulders Display";font-weight:900;font-size:16px;letter-spacing:.06em}
 .go{margin-top:10px;font-size:14px;color:var(--mute)}
 </style>
@@ -57,10 +76,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <h1>Snow&shy;world <span>Amnéville</span></h1>
     <p class="sub">Drei Geschwister, ein Enyaq und die längste Skihalle der Welt.</p>
     <div class="clock" role="timer" aria-label="Countdown bis zum Pistenstart">
-      <div><div class="tile"><b id="cd-d">00</b></div><small>TAGE</small></div>
-      <div><div class="tile"><b id="cd-h">00</b></div><small>STD</small></div>
-      <div><div class="tile"><b id="cd-m">00</b></div><small>MIN</small></div>
-      <div><div class="tile"><b id="cd-s">00</b></div><small>SEK</small></div>
+      <div><div class="tile" id="cd-d"></div><small>TAGE</small></div>
+      <div><div class="tile" id="cd-h"></div><small>STD</small></div>
+      <div><div class="tile" id="cd-m"></div><small>MIN</small></div>
+      <div><div class="tile" id="cd-s"></div><small>SEK</small></div>
     </div>
     <p class="go" id="go">bis wir am 29.12. um 11:00 Uhr auf der Piste stehen</p>
     <div class="trio">
@@ -322,9 +341,17 @@ hot?.snapshot(()=>S);
 
 /* Countdown */
 const T=Date.UTC(2026,11,29,10,0,0); /* 11:00 Uhr MEZ */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tiles={};
+for(const k of 'dhms'){const el=$('#cd-'+k);el.innerHTML='<div class="h t"><span></span></div><div class="h b"><span></span></div><div class="h t fu"><span></span></div><div class="h b fd"><span></span></div>';
+  const [t,b,fu,fd]=el.querySelectorAll('span');tiles[k]={el,t,b,fu,fd,v:null};
+  el.querySelector('.fd').addEventListener('animationend',e=>{if(e.target.classList.contains('fd')){b.textContent=t.textContent;el.classList.remove('go')}})}
+const flipTo=(k,txt)=>{const T=tiles[k];if(T.v===txt)return;const old=T.v;T.v=txt;
+  if(old===null||RM||document.hidden){T.t.textContent=T.b.textContent=T.fu.textContent=T.fd.textContent=txt;return}
+  T.el.classList.remove('go');T.fu.textContent=old;T.b.textContent=old;T.t.textContent=txt;T.fd.textContent=txt;void T.el.offsetWidth;T.el.classList.add('go')};
 const tick=()=>{let r=Math.max(0,Math.floor((T-Date.now())/1000));
   const v={d:Math.floor(r/86400),h:Math.floor(r%86400/3600),m:Math.floor(r%3600/60),s:r%60};
-  for(const k in v){const el=$('#cd-'+k),txt=String(v[k]).padStart(2,'0');if(el.textContent!==txt){el.textContent=txt;const tl=el.parentNode;tl.classList.remove('flip');void tl.offsetWidth;tl.classList.add('flip')}}
+  for(const k in v)flipTo(k,String(v[k]).padStart(2,'0'));
   if(r===0)$('#go').textContent='Ab auf die Piste!'};
 tick();setInterval(tick,1000);
 
