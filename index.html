@@ -39,7 +39,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .trio div{flex:1 1 0;background:rgba(18,36,74,.85);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .trio b{display:block;font-family:"Big Shoulders Display";font-size:30px;line-height:1}
 .trio small{color:var(--mute);font-size:13px}
-#count{color:var(--gold)}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.clock div{text-align:center}
+.tile{position:relative;background:linear-gradient(#fff 0 50%,#eef1f6 50%);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.08);aspect-ratio:1/1.05;display:grid;place-items:center;overflow:hidden;perspective:300px}
+.tile b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(40px,13vw,72px);color:#0b0f17;line-height:1;letter-spacing:-.02em}
+.tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#0b0f17;opacity:.55}
+.tile::before{content:"";position:absolute;left:-2px;right:-2px;top:calc(50% - 5px);height:10px;background:linear-gradient(90deg,#9aa3b2 0 6px,transparent 6px calc(100% - 6px),#9aa3b2 calc(100% - 6px));z-index:2}
+.tile.flip b{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateX(-80deg);opacity:.3}100%{transform:none;opacity:1}}
+.clock small{display:block;margin-top:8px;font-family:"Big Shoulders Display";font-weight:900;font-size:16px;letter-spacing:.06em}
+.go{margin-top:10px;font-size:14px;color:var(--mute)}
 </style>
 <div id="snow" aria-hidden="true"></div>
 <header class="hero">
@@ -47,8 +56,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <span class="pass">Dienstag · 29.12.2026 · Tagesskipass für 3</span>
     <h1>Snow&shy;world <span>Amnéville</span></h1>
     <p class="sub">Drei Geschwister, ein Enyaq und die längste Skihalle der Welt.</p>
+    <div class="clock" role="timer" aria-label="Countdown bis zum Pistenstart">
+      <div><div class="tile"><b id="cd-d">00</b></div><small>TAGE</small></div>
+      <div><div class="tile"><b id="cd-h">00</b></div><small>STD</small></div>
+      <div><div class="tile"><b id="cd-m">00</b></div><small>MIN</small></div>
+      <div><div class="tile"><b id="cd-s">00</b></div><small>SEK</small></div>
+    </div>
+    <p class="go" id="go">bis wir am 29.12. um 11:00 Uhr auf der Piste stehen</p>
     <div class="trio">
-      <div><b id="count">–</b><small>Tage bis zum Start</small></div>
       <div><b>620 m</b><small>Piste in der Halle</small></div>
       <div><b>−5 °C</b><small>auf der Piste</small></div>
     </div>
@@ -306,9 +321,12 @@ const save=()=>{try{localStorage.setItem('sw29',JSON.stringify(S))}catch(e){}};
 hot?.snapshot(()=>S);
 
 /* Countdown */
-const t=new Date(2026,11,29),n=new Date();n.setHours(0,0,0,0);
-const d=Math.round((t-n)/864e5);
-$('#count').textContent=d>0?d:d===0?'Heute!':'✓';
+const T=Date.UTC(2026,11,29,10,0,0); /* 11:00 Uhr MEZ */
+const tick=()=>{let r=Math.max(0,Math.floor((T-Date.now())/1000));
+  const v={d:Math.floor(r/86400),h:Math.floor(r%86400/3600),m:Math.floor(r%3600/60),s:r%60};
+  for(const k in v){const el=$('#cd-'+k),txt=String(v[k]).padStart(2,'0');if(el.textContent!==txt){el.textContent=txt;const tl=el.parentNode;tl.classList.remove('flip');void tl.offsetWidth;tl.classList.add('flip')}}
+  if(r===0)$('#go').textContent='Ab auf die Piste!'};
+tick();setInterval(tick,1000);
 
 /* Schnee */
 const sn=$('#snow');
